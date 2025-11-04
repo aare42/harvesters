@@ -45,7 +45,17 @@ filesToCopy.forEach(file => {
 
 console.log('\n✅ Client files copied to server/client\n');
 
-// 4. Build server TypeScript directly (not through npm script to avoid circular dependency)
+// 4. Install server dependencies
+console.log('📦 Installing server dependencies...');
+try {
+  execSync('cd server && npm install', { stdio: 'inherit' });
+  console.log('✅ Server dependencies installed\n');
+} catch (error) {
+  console.error('❌ Server dependency installation failed');
+  process.exit(1);
+}
+
+// 5. Build server TypeScript directly (not through npm script to avoid circular dependency)
 console.log('📦 Building server TypeScript...');
 try {
   execSync('cd server && npx tsc', { stdio: 'inherit' });

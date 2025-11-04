@@ -5,11 +5,11 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "node build-for-railway.js",
     "build:railway": "node build-for-railway.js",
     "dev": "tsc --watch",
     "serve": "python -m http.server 8000",
-    "start": "npm run build && npm run serve"
+    "start": "node server/dist/index.js"
   },
   "devDependencies": {
     "typescript": "^5.3.0"
