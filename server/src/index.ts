@@ -49,7 +49,8 @@ class GameServer {
 
     // Look for client files in ../client or ../../dist (depending on structure)
     const clientPaths = [
-      join(__dirname, '../../client', filePath),  // If client is in separate folder
+      join(__dirname, '../client', filePath),      // Railway build: server/client
+      join(__dirname, '../../client', filePath),   // If client is in separate folder
       join(__dirname, '../../dist', filePath),     // If built to dist
       join(__dirname, '../..', filePath)           // Root level files
     ];
