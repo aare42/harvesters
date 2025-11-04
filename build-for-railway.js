@@ -13,7 +13,7 @@ console.log('🔨 Building Harvesters for Railway...\n');
 // 1. Build client TypeScript
 console.log('📦 Building client TypeScript...');
 try {
-  execSync('npm run build', { stdio: 'inherit' });
+  execSync('npx tsc', { stdio: 'inherit' });
   console.log('✅ Client TypeScript built\n');
 } catch (error) {
   console.error('❌ Client build failed');
