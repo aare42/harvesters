@@ -84,6 +84,11 @@ export class MapGenerator {
     const spawnPoints = this.findSpawnPoints(voronyiPoints);
     this.placeWalls(tiles, spawnPoints);
 
+    // Clear yield from spawn points
+    spawnPoints.forEach(spawn => {
+      tiles[spawn.y][spawn.x].yield = 0;
+    });
+
     // Calculate metrics
     const metrics = this.calculateMetrics(tiles, spawnPoints, territoryMap, voronyiPoints);
 
