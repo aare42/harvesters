@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harvesters - Map Generator Playground</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+    }
+
+    h1 {
+      grid-column: 1 / -1;
+      color: #4ecca3;
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      height: fit-content;
+    }
+
+    .control-group {
+      margin-bottom: 20px;
+    }
+
+    .control-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #4ecca3;
+      font-weight: 500;
+    }
+
+    .control-group input,
+    .control-group select {
+      width: 100%;
+      padding: 8px;
+      background: #0f3460;
+      border: 1px solid #4ecca3;
+      border-radius: 4px;
+      color: #eee;
+      font-size: 14px;
+    }
+
+    .control-group input[type="range"] {
+      cursor: pointer;
+    }
+
+    .range-value {
+      display: inline-block;
+      margin-left: 10px;
+      color: #4ecca3;
+      font-weight: bold;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #4ecca3;
+      color: #16213e;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #45b590;
+    }
+
+    .canvas-container {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    canvas {
+      border: 2px solid #4ecca3;
+      border-radius: 4px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .metrics {
+      margin-top: 20px;
+      width: 100%;
+      padding: 15px;
+      background: #0f3460;
+      border-radius: 4px;
+    }
+
+    .metrics h3 {
+      color: #4ecca3;
+      margin-bottom: 10px;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid #16213e;
+    }
+
+    .metric-row:last-child {
+      border-bottom: none;
+    }
+
+    .metric-label {
+      color: #aaa;
+    }
+
+    .metric-value {
+      color: #4ecca3;
+      font-weight: bold;
+    }
+
+    .legend {
+      margin-top: 15px;
+      padding: 10px;
+      background: #0f3460;
+      border-radius: 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin: 5px 0;
+    }
+
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      margin-right: 10px;
+      border-radius: 3px;
+      border: 1px solid #4ecca3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌾 Harvesters - Map Generator Playground</h1>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>Grid Size: <span class="range-value" id="gridSizeValue">10</span></label>
+        <input type="range" id="gridSize" min="5" max="20" value="10">
+      </div>
+
+      <div class="control-group">
+        <label>Player Count: <span class="range-value" id="playerCountValue">2</span></label>
+        <input type="range" id="playerCount" min="2" max="4" value="2">
+      </div>
+
+      <div class="control-group">
+        <label>Territories Per Player: <span class="range-value" id="territoriesValue">1</span></label>
+        <input type="range" id="territoriesPerPlayer" min="1" max="3" value="1">
+      </div>
+
+      <div class="control-group">
+        <label>Contested Zones: <span class="range-value" id="contestedValue">1</span></label>
+        <input type="range" id="contestedZones" min="0" max="3" value="1">
+      </div>
+
+      <div class="control-group">
+        <label>Wall Density: <span class="range-value" id="wallDensityValue">15%</span></label>
+        <input type="range" id="wallDensity" min="0" max="40" value="15">
+      </div>
+
+      <div class="control-group">
+        <label>Min Yield: <span class="range-value" id="minYieldValue">1</span></label>
+        <input type="range" id="minYield" min="1" max="5" value="1">
+      </div>
+
+      <div class="control-group">
+        <label>Max Yield: <span class="range-value" id="maxYieldValue">10</span></label>
+        <input type="range" id="maxYield" min="5" max="20" value="10">
+      </div>
+
+      <div class="control-group">
+        <label>Center Bias: <span class="range-value" id="centerBiasValue">1.2</span></label>
+        <input type="range" id="centerBias" min="0.5" max="3" step="0.1" value="1.2">
+      </div>
+
+      <div class="control-group">
+        <label>Contested Yield Multiplier: <span class="range-value" id="contestedMultValue">1.5x</span></label>
+        <input type="range" id="contestedMult" min="1" max="3" step="0.1" value="1.5">
+      </div>
+
+      <button onclick="generateMap()">🎲 Generate New Map</button>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #8b4513;"></div>
+          <span>Wall</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ffeb3b;"></div>
+          <span>High Yield</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #90ee90;"></div>
+          <span>Low Yield</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ff69b4;"></div>
+          <span>Spawn Point</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-container">
+      <canvas id="mapCanvas" width="600" height="600"></canvas>
+
+      <div class="metrics">
+        <h3>📊 Balance Metrics</h3>
+        <div class="metric-row">
+          <span class="metric-label">Total Yield:</span>
+          <span class="metric-value" id="totalYield">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Territory Values:</span>
+          <span class="metric-value" id="territoryValues">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Balance Score:</span>
+          <span class="metric-value" id="balanceScore">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Avg Spawn Distance:</span>
+          <span class="metric-value" id="avgDistance">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Wall Density:</span>
+          <span class="metric-value" id="actualWallDensity">-</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sync range inputs with value displays
+    const ranges = ['gridSize', 'playerCount', 'territoriesPerPlayer', 'contestedZones', 'wallDensity', 'minYield', 'maxYield', 'centerBias', 'contestedMult'];
+    ranges.forEach(id => {
+      const input = document.getElementById(id);
+      const display = document.getElementById(id + 'Value');
+      input.addEventListener('input', () => {
+        let value = input.value;
+        if (id === 'wallDensity') value += '%';
+        if (id === 'contestedMult') value += 'x';
+        display.textContent = value;
+      });
+    });
+
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function generateMap() {
+      const gridSize = parseInt(document.getElementById('gridSize').value);
+      const playerCount = parseInt(document.getElementById('playerCount').value);
+
+      const config = {
+        gridSize,
+        playerCount,
+        territoriesPerPlayer: parseInt(document.getElementById('territoriesPerPlayer').value),
+        contestedZones: parseInt(document.getElementById('contestedZones').value),
+        wallDensity: parseInt(document.getElementById('wallDensity').value) / 100,
+        minYield: parseInt(document.getElementById('minYield').value),
+        maxYield: parseInt(document.getElementById('maxYield').value),
+        centerBias: parseFloat(document.getElementById('centerBias').value),
+        contestedMult: parseFloat(document.getElementById('contestedMult').value)
+      };
+
+      const mapData = generateVoronyiMap(config);
+      renderMap(mapData, config);
+      displayMetrics(mapData);
+    }
+
+    function generateVoronyiMap(config) {
+      const { gridSize, playerCount, territoriesPerPlayer, contestedZones, wallDensity, minYield, maxYield, centerBias, contestedMult } = config;
+
+      // Initialize grid
+      const tiles = Array(gridSize).fill(null).map((_, y) =>
+        Array(gridSize).fill(null).map((_, x) => ({
+          x, y, type: 'corn', yield: 0
+        }))
+      );
+
+      // Generate Voronyi points
+      const voronyiPoints = [];
+      const center = { x: gridSize / 2, y: gridSize / 2 };
+      const noiseAmount = 1.5;
+
+      // Generate symmetrical player spawn positions (outer ring)
+      const spawnRadius = gridSize * 0.35; // 35% from center
+      const angleStep = (Math.PI * 2) / playerCount;
+      const baseAngleOffset = Math.random() * Math.PI * 2; // Random rotation
+
+      for (let p = 0; p < playerCount; p++) {
+        const angle = baseAngleOffset + angleStep * p;
+
+        // Base position on circle
+        let baseX = center.x + Math.cos(angle) * spawnRadius;
+        let baseY = center.y + Math.sin(angle) * spawnRadius;
+
+        // Add noise
+        const noiseX = (Math.random() - 0.5) * noiseAmount;
+        const noiseY = (Math.random() - 0.5) * noiseAmount;
+
+        const pos = {
+          x: Math.floor(Math.max(1, Math.min(gridSize - 2, baseX + noiseX))),
+          y: Math.floor(Math.max(1, Math.min(gridSize - 2, baseY + noiseY)))
+        };
+
+        voronyiPoints.push({ ...pos, playerId: p });
+
+        // Add additional territories for this player (if territoriesPerPlayer > 1)
+        for (let t = 1; t < territoriesPerPlayer; t++) {
+          const territoryAngle = angle + (Math.random() - 0.5) * angleStep * 0.5;
+          const territoryRadius = spawnRadius * (0.8 + Math.random() * 0.4);
+
+          const territoryPos = {
+            x: Math.floor(Math.max(1, Math.min(gridSize - 2,
+              center.x + Math.cos(territoryAngle) * territoryRadius + (Math.random() - 0.5) * noiseAmount))),
+            y: Math.floor(Math.max(1, Math.min(gridSize - 2,
+              center.y + Math.sin(territoryAngle) * territoryRadius + (Math.random() - 0.5) * noiseAmount)))
+          };
+
+          voronyiPoints.push({ ...territoryPos, playerId: p });
+        }
+      }
+
+      // Generate contested zones (near center)
+      const contestedRadius = gridSize * 0.15; // Within 15% of center
+      for (let c = 0; c < contestedZones; c++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = Math.random() * contestedRadius;
+
+        const pos = {
+          x: Math.floor(Math.max(1, Math.min(gridSize - 2,
+            center.x + Math.cos(angle) * radius + (Math.random() - 0.5) * noiseAmount))),
+          y: Math.floor(Math.max(1, Math.min(gridSize - 2,
+            center.y + Math.sin(angle) * radius + (Math.random() - 0.5) * noiseAmount)))
+        };
+
+        voronyiPoints.push({ ...pos, playerId: -1 });
+      }
+
+      // Assign territories
+      const territoryMap = Array(gridSize).fill(null).map(() => Array(gridSize).fill(0));
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          let closest = 0;
+          let closestDist = Infinity;
+
+          voronyiPoints.forEach((point, idx) => {
+            const dist = Math.sqrt(Math.pow(x - point.x, 2) + Math.pow(y - point.y, 2));
+            if (dist < closestDist) {
+              closestDist = dist;
+              closest = idx;
+            }
+          });
+
+          territoryMap[y][x] = closest;
+        }
+      }
+
+      // Distribute yields
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const territoryIdx = territoryMap[y][x];
+          const point = voronyiPoints[territoryIdx];
+
+          const dist = Math.sqrt(Math.pow(x - point.x, 2) + Math.pow(y - point.y, 2));
+          const maxDist = gridSize / 2;
+          const normalizedDist = dist / maxDist;
+
+          const weight = Math.pow(1 - normalizedDist, centerBias);
+          let yieldValue = Math.floor(minYield + (maxYield - minYield) * weight);
+
+          if (point.playerId === -1) {
+            yieldValue = Math.floor(yieldValue * contestedMult);
+          }
+
+          tiles[y][x].yield = yieldValue;
+        }
+      }
+
+      // Place walls
+      const spawnPoints = [];
+      for (let p = 0; p < playerCount; p++) {
+        const playerPoint = voronyiPoints.find(pt => pt.playerId === p);
+        if (playerPoint) spawnPoints.push({ x: playerPoint.x, y: playerPoint.y });
+      }
+
+      const targetWalls = Math.floor(gridSize * gridSize * wallDensity);
+      let wallsPlaced = 0;
+
+      while (wallsPlaced < targetWalls) {
+        const x = Math.floor(Math.random() * gridSize);
+        const y = Math.floor(Math.random() * gridSize);
+
+        const tooClose = spawnPoints.some(spawn =>
+          Math.sqrt(Math.pow(x - spawn.x, 2) + Math.pow(y - spawn.y, 2)) < 2
+        );
+
+        if (!tooClose && tiles[y][x].type !== 'wall') {
+          tiles[y][x].type = 'wall';
+          tiles[y][x].yield = 0;
+          wallsPlaced++;
+        }
+      }
+
+      // Calculate metrics
+      const territoryValues = Array(playerCount).fill(0);
+      let totalYield = 0;
+      let wallCount = 0;
+
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const tile = tiles[y][x];
+          if (tile.type === 'wall') {
+            wallCount++;
+          } else {
+            totalYield += tile.yield;
+            const territoryIdx = territoryMap[y][x];
+            if (territoryIdx < playerCount * territoriesPerPlayer) {
+              const playerId = voronyiPoints[territoryIdx].playerId;
+              if (playerId >= 0) {
+                territoryValues[playerId] += tile.yield;
+              }
+            }
+          }
+        }
+      }
+
+      let totalDist = 0;
+      let pairs = 0;
+      for (let i = 0; i < spawnPoints.length; i++) {
+        for (let j = i + 1; j < spawnPoints.length; j++) {
+          totalDist += Math.sqrt(
+            Math.pow(spawnPoints[i].x - spawnPoints[j].x, 2) +
+            Math.pow(spawnPoints[i].y - spawnPoints[j].y, 2)
+          );
+          pairs++;
+        }
+      }
+
+      return {
+        tiles,
+        spawnPoints,
+        voronyiPoints,
+        territoryMap,
+        metrics: {
+          territoryValues,
+          totalYield,
+          wallDensity: wallCount / (gridSize * gridSize),
+          avgDistance: pairs > 0 ? totalDist / pairs : 0
+        }
+      };
+    }
+
+    function isValidPoint(pos, existing, minDist) {
+      return existing.every(p =>
+        Math.sqrt(Math.pow(pos.x - p.x, 2) + Math.pow(pos.y - p.y, 2)) >= minDist
+      );
+    }
+
+    function renderMap(mapData, config) {
+      const { tiles, spawnPoints, voronyiPoints } = mapData;
+      const { gridSize, maxYield } = config;
+      const cellSize = canvas.width / gridSize;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw tiles
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const tile = tiles[y][x];
+          const px = x * cellSize;
+          const py = y * cellSize;
+
+          if (tile.type === 'wall') {
+            ctx.fillStyle = '#8b4513';
+          } else {
+            const intensity = tile.yield / maxYield;
+            const r = Math.floor(144 + intensity * 111);
+            const g = Math.floor(238 + intensity * 17);
+            const b = Math.floor(144 - intensity * 84);
+            ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          }
+
+          ctx.fillRect(px, py, cellSize, cellSize);
+
+          // Draw yield number
+          if (tile.type === 'corn' && tile.yield > 0) {
+            ctx.fillStyle = '#000';
+            ctx.font = `${cellSize * 0.3}px monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(tile.yield, px + cellSize / 2, py + cellSize / 2);
+          }
+
+          // Grid lines
+          ctx.strokeStyle = '#333';
+          ctx.strokeRect(px, py, cellSize, cellSize);
+        }
+      }
+
+      // Draw spawn points
+      spawnPoints.forEach((spawn, idx) => {
+        const px = spawn.x * cellSize;
+        const py = spawn.y * cellSize;
+
+        ctx.fillStyle = '#ff69b4';
+        ctx.beginPath();
+        ctx.arc(px + cellSize / 2, py + cellSize / 2, cellSize * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold ${cellSize * 0.4}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(idx + 1, px + cellSize / 2, py + cellSize / 2);
+      });
+    }
+
+    function displayMetrics(mapData) {
+      const { metrics } = mapData;
+
+      document.getElementById('totalYield').textContent = metrics.totalYield;
+      document.getElementById('territoryValues').textContent = metrics.territoryValues.join(', ');
+
+      const avg = metrics.territoryValues.reduce((a, b) => a + b, 0) / metrics.territoryValues.length;
+      const maxDiff = Math.max(...metrics.territoryValues.map(v => Math.abs(v - avg))) / avg;
+      document.getElementById('balanceScore').textContent = (maxDiff * 100).toFixed(1) + '%';
+
+      document.getElementById('avgDistance').textContent = metrics.avgDistance.toFixed(2);
+      document.getElementById('actualWallDensity').textContent = (metrics.wallDensity * 100).toFixed(1) + '%';
+    }
+
+    // Generate initial map
+    generateMap();
+  </script>
+</body>
+</html>

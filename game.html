@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Harvesters 🌾</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 600px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 5px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .info-panel {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .turn-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .current-player {
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-indicator {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .timer {
+      font-size: 1.5rem;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer.warning {
+      color: #ff6b6b;
+      animation: pulse 0.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .scores {
+      display: flex;
+      gap: 10px;
+    }
+
+    .score-card {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .score-card .player-name {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .score-card .score {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .score-card.active {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+      transition: all 0.3s;
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 10px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .controls-hint {
+      text-align: center;
+      font-size: 0.85rem;
+      opacity: 0.8;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    .resign-button {
+      background: rgba(255, 107, 107, 0.3);
+      color: white;
+      border: 2px solid rgba(255, 107, 107, 0.6);
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .resign-button:hover {
+      background: rgba(255, 107, 107, 0.5);
+      border-color: rgba(255, 107, 107, 0.8);
+      transform: translateY(-2px);
+    }
+
+    .resign-button:active {
+      transform: translateY(0);
+    }
+
+    .skip-wait-button {
+      background: rgba(78, 205, 196, 0.3);
+      color: white;
+      border: 2px solid rgba(78, 205, 196, 0.6);
+      padding: 15px 30px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 15px;
+    }
+
+    .skip-wait-button:hover {
+      background: rgba(78, 205, 196, 0.5);
+      border-color: rgba(78, 205, 196, 0.8);
+      transform: translateY(-2px);
+    }
+
+    .skip-wait-button:active {
+      transform: translateY(0);
+    }
+
+    .ready-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .ready-button {
+      background: rgba(78, 205, 196, 0.3);
+      color: white;
+      border: 2px solid rgba(78, 205, 196, 0.6);
+      padding: 15px 30px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .ready-button:hover {
+      background: rgba(78, 205, 196, 0.5);
+      border-color: rgba(78, 205, 196, 0.8);
+      transform: translateY(-2px);
+    }
+
+    .ready-button:active {
+      transform: translateY(0);
+    }
+
+    .ready-button:disabled {
+      background: rgba(78, 205, 196, 0.1);
+      border-color: rgba(78, 205, 196, 0.3);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .ready-status {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    .start-screen, .end-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .screen-content {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      max-width: 400px;
+      margin: 20px;
+    }
+
+    .screen-content h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    .start-button, .restart-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s;
+      margin-top: 20px;
+    }
+
+    .start-button:hover, .restart-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .start-button:active, .restart-button:active {
+      transform: translateY(0);
+    }
+
+    .winner-announcement {
+      font-size: 1.5rem;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .final-scores {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .final-scores .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      margin: 5px 0;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .mode-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .mode-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 20px 40px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      border-radius: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s;
+    }
+
+    .mode-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .mode-button:active {
+      transform: translateY(0);
+    }
+
+    .mode-button.secondary {
+      background: linear-gradient(135deg, #4ecca3 0%, #45b590 100%);
+    }
+
+    .room-input {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2rem;
+      text-align: center;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.3);
+      color: white;
+      margin: 20px 0;
+      letter-spacing: 0.3em;
+    }
+
+    .room-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+      letter-spacing: normal;
+    }
+
+    .room-code-display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      letter-spacing: 0.3em;
+      margin: 30px 0;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      border: 2px solid rgba(78, 204, 163, 0.5);
+    }
+
+    .waiting-text {
+      font-size: 1.1rem;
+      opacity: 0.8;
+      margin-top: 20px;
+      animation: pulse 2s infinite;
+    }
+
+    .back-button {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .back-button:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      .game-container {
+        padding: 10px;
+      }
+
+      .screen-content {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Start Screen - Mode Selection -->
+  <div id="startScreen" class="start-screen">
+    <div class="screen-content">
+      <h2>🌾 Harvesters 🌾</h2>
+      <p>Collect the most corn to win!</p>
+      <div class="mode-buttons">
+        <button id="localGameButton" class="mode-button">🏠 Local Game</button>
+        <button id="onlineGameButton" class="mode-button secondary">🌐 Online Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Menu -->
+  <div id="onlineMenu" class="start-screen hidden">
+    <div class="screen-content">
+      <h2>Online Multiplayer</h2>
+      <div class="mode-buttons">
+        <button id="createRoomButton" class="mode-button">Create Room</button>
+        <button id="joinRoomButton" class="mode-button">Join Room</button>
+        <button id="quickMatchButton" class="mode-button secondary">Quick Match</button>
+      </div>
+      <button id="backToModeButton" class="back-button">← Back</button>
+    </div>
+  </div>
+
+  <!-- Create Room Screen -->
+  <div id="createRoomScreen" class="start-screen hidden">
+    <div class="screen-content">
+      <h2>Room Created!</h2>
+      <p>Share this code with your friend:</p>
+      <div id="roomCodeDisplay" class="room-code-display">------</div>
+      <p class="waiting-text">Waiting for opponent...</p>
+      <button id="cancelCreateButton" class="back-button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Join Room Screen -->
+  <div id="joinRoomScreen" class="start-screen hidden">
+    <div class="screen-content">
+      <h2>Join Room</h2>
+      <p>Enter the 6-digit room code:</p>
+      <input id="roomCodeInput" class="room-input" type="text" placeholder="000000" maxlength="6" />
+      <button id="joinRoomSubmitButton" class="start-button">Join</button>
+      <button id="cancelJoinButton" class="back-button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Quick Match Screen -->
+  <div id="quickMatchScreen" class="start-screen hidden">
+    <div class="screen-content">
+      <h2>Finding Opponent...</h2>
+      <p class="waiting-text">Searching for a player...</p>
+      <button id="cancelQuickMatchButton" class="back-button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- End Screen -->
+  <div id="endScreen" class="end-screen hidden">
+    <div class="screen-content">
+      <h2>Game Over!</h2>
+      <div id="winnerAnnouncement" class="winner-announcement"></div>
+      <div id="finalScores" class="final-scores"></div>
+      <button id="restartButton" class="restart-button">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Game UI -->
+  <div class="game-container">
+    <div class="header">
+      <h1>🌾 Harvesters</h1>
+      <div class="subtitle">Harvest the fields!</div>
+    </div>
+
+    <div class="info-panel">
+      <div class="turn-info">
+        <div id="currentPlayerDisplay" class="current-player">
+          <div id="playerIndicator" class="player-indicator"></div>
+          <span id="playerName">Waiting...</span>
+        </div>
+        <div id="timer" class="timer">30s</div>
+      </div>
+
+      <div id="scores" class="scores"></div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <div class="controls-hint">
+      📱 Swipe to move • ⌨️ Arrow keys/WASD
+    </div>
+
+    <button id="skipWaitButton" class="skip-wait-button hidden">⏩ Skip Wait & Start</button>
+
+    <div id="readyContainer" class="ready-container hidden">
+      <button id="readyButton" class="ready-button">✓ Ready</button>
+      <div id="readyStatus" class="ready-status"></div>
+    </div>
+
+    <button id="resignButton" class="resign-button">🏳️ Resign</button>
+  </div>
+
+  <script type="module">
+    import { HarvestersGame } from './dist/index.js';
+
+    // Game will auto-initialize when DOM is ready
+    console.log('🌾 Harvesters game loaded!');
+  </script>
+</body>
+</html>

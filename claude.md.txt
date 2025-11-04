@@ -1,0 +1,88 @@
+General rules of work:
+- always ask about logic/mechanics forks, make decisions on your own for technical details
+- update this file as you make important changes to keep it updated
+- feel free to argue if you understand that there is better decision, be proactive in communication
+
+This should be a game.
+Rules of game:
+- we have tile field of given size (let by the default it will be 10x10), generated randomly each time
+- tiles can have different type. in basic version it will be corn tile and wall tile (impassible). corn tile has yield number that shows number of corn on it
+- we have players spawning on some start tiles. Step-by-step players make their moves to the neighbor tile (that has common side with previous)
+- if player moves to the field where noone were - he/she collects yield of this tile and it becomes zero, adding to the players score.
+- game ends when all tiles yields are gathered (became 0). Player that collected more - wins.
+
+Game should be fast paced with around 30 sec for both players thinking when match starts and then they will have 5 sec for each move. If move isn't done - player stays on place and other player's turn starts.
+
+---
+
+IMPLEMENTATION DECISIONS:
+
+Platform & Tech Stack:
+- Progressive Web App (PWA) - works on all mobile devices (iOS/Android)
+- TypeScript + HTML5 Canvas for rendering
+- Touch controls: SWIPE gestures for 4-direction movement
+- Online multiplayer planned, starting with local hot-seat
+
+Architecture:
+- Player-agnostic core (supports any number of players, starting with 2)
+- Pluggable map generation algorithms (config-driven, easily expandable)
+- Separate generation playground for experimenting with balance
+
+Map Generation:
+- Using VORONYI territories algorithm (note: Ukrainian spelling, not Russian "Voronoi")
+- Each player gets territory zones, plus neutral contested high-value areas
+- Yield distribution: higher near territory centers (configurable bias)
+- Balance metrics ensure fair maps (territory values within tolerance)
+- All parameters in src/generation/config.json
+
+Current Status (Iteration 1 - COMPLETED):
+✅ Project structure set up (TypeScript, build config)
+✅ Core types: Tile, Player
+✅ MapGenerator with Voronyi-based algorithm
+✅ Generator playground (tools/generator-playground.html) - READY FOR EXPERIMENTATION!
+✅ Improved spawning: Players spawn symmetrically around outer ring (with noise)
+✅ Contested zones placed near center for strategic competition
+
+Iteration 2 - COMPLETED:
+✅ TurnManager with 30s initial + 5s per turn timers
+✅ Game class with complete game loop and state management
+✅ Mobile-first Canvas renderer with animations
+✅ SwipeController for touch/swipe gestures + keyboard support
+✅ Fully playable game (game.html)
+
+GAME IS NOW PLAYABLE!
+To play:
+1. Open game.html in browser (or run: npm run serve)
+2. Swipe or use arrow keys to move
+3. Collect corn before your opponent!
+
+Bug Fixes (after testing):
+✅ Fixed: Players can no longer move to tiles occupied by other players
+✅ Fixed: NaN score bug (territory values now properly calculated using Voronyi point player IDs)
+✅ Fixed: Walls disappearing (improved spawn protection and cluster placement validation)
+✅ Fixed: JSON import issue (converted config.json to config.ts for ES module compatibility)
+✅ Fixed: CRITICAL - Turn timeout not switching players (nextTurn was called twice, causing turn to skip back to same player in 2-player games)
+
+Quality of Life Features:
+✅ Added Resign button - players can forfeit when the game is clearly lost
+  - Shows confirmation dialog to prevent accidental resignations
+  - Resigned player gets white flag icon (🏳️) next to their name in final scores
+  - Scores remain as they were at resignation (no artificial manipulation)
+  - Winner announcement shows "(by resignation)" when applicable
+  - Useful for when the outcome is already obvious
+✅ Added Skip Wait button - skip the 30-second initial thinking time
+  - Appears during the initial countdown
+  - Either player can click to start immediately
+  - Perfect for hot-seat play when both players are ready
+
+Next Iteration (3 - Polish):
+- Add animations and visual feedback
+- Sound effects (optional)
+- PWA setup for "add to home screen"
+- Better mobile optimization
+- Settings/configuration menu
+
+Future (Iteration 4 - Online):
+- WebSocket server for online multiplayer
+- Matchmaking system
+- Game rooms

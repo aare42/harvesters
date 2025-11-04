@@ -1,0 +1,20 @@
+{
+  "name": "harvesters-server",
+  "version": "0.1.0",
+  "description": "Harvesters multiplayer server",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "npm install --prefix .. && npm run build:railway --prefix .. && tsc",
+    "dev": "tsc && node dist/index.js",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "ws": "^8.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/ws": "^8.5.10",
+    "typescript": "^5.3.0"
+  }
+}

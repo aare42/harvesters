@@ -1,0 +1,24 @@
+# Node modules
+node_modules/
+server/node_modules/
+
+# Build outputs  
+dist/
+server/dist/
+server/client/
+
+# Environment files
+.env
+.env.local
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
